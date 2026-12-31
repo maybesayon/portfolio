@@ -22,6 +22,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             while self.left > 0 and (b := src.read(min(65536, self.left))): out.write(b); self.left -= len(b)
         except (BrokenPipeError, ConnectionResetError): pass  # the browser had enough
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 64  # the page asks for many files at once, and the default queue of 5 turns some away
+
 if __name__ == '__main__':
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'world')); port = int(sys.argv[1]) if len(sys.argv) > 1 else 5174
-    print(f'http://localhost:{port}', flush=True); http.server.ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()
+    print(f'http://localhost:{port}', flush=True); Server(('127.0.0.1', port), Handler).serve_forever()
